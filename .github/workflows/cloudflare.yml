@@ -1,0 +1,32 @@
+name: Deploy Relay
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: relay-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: b7b07997bcc7741ba602585dba245856
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --outDir frontend/dist
+      - name: Deploy private API and Pages frontend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set the repository secret CLOUDFLARE_API_TOKEN for Cloudflare deployment"; exit 1; }
+          npx --yes wrangler@4.54.0 deploy --config backend/wrangler.toml
+          cd frontend
+          npx --yes wrangler@4.54.0 pages deploy dist --project-name relay-tracker-workspace --branch main --commit-hash "$GITHUB_SHA"

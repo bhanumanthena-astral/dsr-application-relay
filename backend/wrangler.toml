@@ -1,0 +1,17 @@
+name = "relay-tracker-api"
+main = "worker.mjs"
+compatibility_date = "2025-11-21"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+RELAY_PUBLIC_ORIGIN = "https://relay-tracker-workspace.pages.dev"
+NODE_ENV = "production"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "60183c3a05d54cefbe93dbdb942d85f0"

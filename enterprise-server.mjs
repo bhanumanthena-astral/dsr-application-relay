@@ -19,12 +19,13 @@ function importLegacy(db,legacy,companyId,managerId){
  need(legacy?.version===1&&Array.isArray(legacy.projects)&&Array.isArray(legacy.items),'Choose a Relay v1 workspace backup.',400);need(!db.projects.some(p=>p.companyId===companyId),'Import into an empty company to avoid duplicates.',409);
  const remapped=new Map();for(const p of legacy.projects){const pid=id(),tid=id();db.projects.push({id:pid,companyId,name:text(p.name,120),description:text(p.description),managerId,members:[managerId],color:'orange',createdAt:now(),due:''});db.trackers.push({id:tid,projectId:pid,companyId,name:'Delivery tracker',description:'Imported from your original tracker',fields:p.fields||[],createdBy:managerId,createdAt:now()});for(const row of legacy.items.filter(i=>i.projectId===p.id)){const item=structuredClone(row);Object.assign(item,{id:id(),projectId:pid,trackerId:tid,companyId,createdBy:managerId,updatedAt:now(),revision:1});item.custom||={};remapped.set(row.id,{itemId:item.id,projectId:pid});db.items.push(item);}}for(const entry of legacy.history){const target=remapped.get(entry.itemId);if(target)db.history.push({...entry,id:id(),...target});}
 }
-export async function createApp({dataPath=resolve('data/workspace.json'),fetcher=fetch}={}){
+export async function createApp({dataPath=resolve('data/workspace.json'),fetcher=fetch,edge}={}){
  const publicOrigin=process.env.RELAY_PUBLIC_ORIGIN?new URL(process.env.RELAY_PUBLIC_ORIGIN):null;
  if(process.env.NODE_ENV==='production'&&(!process.env.RELAY_DATABASE_URL||!process.env.SUPERTOKENS_CONNECTION_URI||publicOrigin?.protocol!=='https:'))throw new Error('Production requires PostgreSQL, SuperTokens and an HTTPS RELAY_PUBLIC_ORIGIN.');
- const store=process.env.RELAY_DATABASE_URL?new PostgresStore(process.env.RELAY_DATABASE_URL):new FileStore(dataPath);await store.load();const auth=createSuperTokensAuth(),sessions=new Map(),attempts=new Map(),aiLimits=new Map();
+ const store=edge?.store||(process.env.RELAY_DATABASE_URL?new PostgresStore(process.env.RELAY_DATABASE_URL):new FileStore(dataPath));if(!edge)await store.load();const auth=edge?.auth||createSuperTokensAuth(),sessions=new Map(),attempts=edge?.attempts||new Map(),aiLimits=edge?.aiLimits||new Map();
  const sweep=async()=>{const probe=structuredClone(store.db);if(refreshIntelligence(probe)||refreshBlockers(probe))await store.transact(db=>{refreshIntelligence(db);refreshBlockers(db);});};
- await sweep();const workflowTimer=setInterval(()=>sweep().catch(e=>console.error('Workflow sweep failed:',e.message)),60000);workflowTimer.unref();
+ let workflowTimer;
+ if(!edge){await sweep();workflowTimer=setInterval(()=>sweep().catch(e=>console.error('Workflow sweep failed:',e.message)),60000);workflowTimer.unref();}
  const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
  const cookie=(token,age=28800)=>`relay_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${process.env.RELAY_SECURE_COOKIES==='1'?'; Secure':''}`;
  const sessionKey=token=>createHash('sha256').update(token).digest('hex');

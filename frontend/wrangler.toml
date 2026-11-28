@@ -1,0 +1,6 @@
+name = "relay-tracker-workspace"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-11-21"
+[[services]]
+binding = "BACKEND"
+service = "relay-tracker-api"

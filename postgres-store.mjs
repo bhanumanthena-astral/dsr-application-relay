@@ -10,7 +10,7 @@ export class PostgresStore{
   if(!/^postgres(?:ql)?:\/\//.test(connectionString||''))throw new Error('RELAY_DATABASE_URL must be a PostgreSQL connection string.');
   const url=new URL(connectionString);
   for(const key of ['sslmode','sslrootcert','sslcert','sslkey'])url.searchParams.delete(key);
-  const ca=process.env.RELAY_DATABASE_CA_FILE?readFileSync(process.env.RELAY_DATABASE_CA_FILE,'utf8'):undefined;
+  const ca=process.env.RELAY_DATABASE_CA_PEM||(process.env.RELAY_DATABASE_CA_FILE?readFileSync(process.env.RELAY_DATABASE_CA_FILE,'utf8'):undefined);
   this.pool=pool||new pg.Pool({connectionString:url.toString(),max:5,ssl:{rejectUnauthorized:true,...(ca?{ca}:{})}});
   this.db=null;
  }
@@ -28,7 +28,7 @@ export class PostgresStore{
  }
  async refresh(){
   const {rows}=await this.pool.query('SELECT document FROM relay_private.workspace WHERE id = 1');
-  if(rows[0].document.revision>=this.db.revision)this.db=rows[0].document;
+  if(!this.db||rows[0].document.revision>=this.db.revision)this.db=rows[0].document;
   migrateBlockers(this.db);
   return this.db;
  }
