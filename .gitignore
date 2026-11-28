@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+.reference/
+.env
+test-results/
+.test-tmp/
+node-compile-cache/
+relay-clock-*/
+outputs/

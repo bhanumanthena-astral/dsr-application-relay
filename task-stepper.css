@@ -1,0 +1,30 @@
+.task-step[hidden], .task-step-back[hidden], .task-step-next[hidden], .modal-footer [type=submit][hidden] { display: none !important; }
+.task-stepper { display: flex; gap: 7px; overflow-x: auto; padding: 3px 0 20px; margin-bottom: 20px; border-bottom: 1px solid #e9eaf0; scrollbar-width: thin; }
+.task-stepper button { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 0; background: transparent; color: #9697a3; font-size: 11px; }
+.task-stepper button span { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #dfe1e8; border-radius: 50%; font-size: 10px; }
+.task-stepper button.active { color: #303744; font-weight: 700; }
+.task-stepper button.active span { background: #465fe6; border-color: #465fe6; color: white; }
+.task-stepper button.done span { background: #e9f6ef; border-color: #b9ddc8; color: #28754e; }
+.task-stepper button:disabled { cursor: default; opacity: .48; }
+.task-step { min-height: 210px; animation: task-step-in .22s ease-out; }
+.task-step > .stage-section { margin-top: 0; }
+.task-preview-kicker { margin: 0 0 12px; color: #7883a6; font-size: 10px; font-weight: 700; letter-spacing: .13em; }
+.cu-task-activity dl, .task-review dl { margin: 20px 0 0; }
+.cu-task-activity dl div, .task-review dl div { padding: 11px 0; border-top: 1px solid #eceef3; }
+.cu-task-activity dt, .task-review dt { color: #8c91a0; font-size: 10px; margin-bottom: 4px; }
+.cu-task-activity dd, .task-review dd { margin: 0; color: #333c4d; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.task-review { padding: 21px; border: 1px solid #e7eaf2; border-radius: 14px; background: #fafbfe; }
+.task-review h3 { margin: 0 0 7px; font-size: 18px; }
+.task-review > p { color: #777f90; font-size: 12px; line-height: 1.6; }
+.task-review dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.dsr-task-step { max-width: 620px; margin: 0 auto; }
+.dsr-task-step > .field { margin-bottom: 18px; }
+.dsr-task-step > .dsr-time-editor { margin-top: 4px; }
+.dsr-step-progress:not(:empty) { margin: 0 0 24px; }
+.dsr-step-progress .task-review { padding: 16px 20px; }
+.dsr-step-progress .task-review h3 { font-size: 14px; }
+.dsr-step-progress .task-review dl { margin-top: 8px; }
+.dsr-step-progress .task-review dl div { padding: 7px 0; }
+@keyframes task-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .task-stepper button small { display: none; } .task-review dl { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .task-step { animation: none; } }

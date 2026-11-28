@@ -1,0 +1,21 @@
+/* Deliberate, visible motion for the login artwork. The pause control is
+   available on the artwork and remembers the visitor's preference. */
+.auth-art{perspective:1100px}
+.auth-art .iso-scene{opacity:1;top:125px}
+.auth-art .iso-grid{animation:grid-drift 16s ease-in-out infinite!important}
+.auth-art .hero-tile{animation:relay-journey 12s cubic-bezier(.45,0,.25,1) infinite!important;will-change:transform;z-index:3}
+.auth-art .small-tile{animation:relay-companion 9s ease-in-out infinite!important;will-change:transform}
+.auth-art .iso-tile:nth-child(6),.auth-art .iso-tile:nth-child(11){animation:tile-pulse 6s ease-in-out infinite!important}
+.auth-art .iso-tile:nth-child(11){animation-delay:3s!important}
+.auth-art .art-update{animation:task-breathe 7s ease-in-out infinite!important}
+.auth-art .art-update:nth-child(2){animation-delay:-2.3s!important}
+.auth-art .art-update:nth-child(3){animation-delay:-4.6s!important}
+.motion-toggle{position:absolute;right:19px;top:16px;z-index:4;background:#ffffff85;border:1px solid #dfe5f4;color:#8691ad;font-size:9px;min-height:28px;padding:5px 9px;backdrop-filter:blur(8px)}
+.motion-toggle .lucide{width:12px;height:12px}
+.auth-art.motion-paused *,.auth-art.motion-paused *::before,.auth-art.motion-paused *::after{animation-play-state:paused!important}
+@keyframes relay-journey{0%,100%{transform:translate3d(0,0,32px) rotateZ(0deg);box-shadow:0 9px 0 #3165e8,0 22px 32px #537ded66}22%{transform:translate3d(-75px,0,65px) rotateZ(-5deg);box-shadow:0 12px 0 #3165e8,0 40px 42px #537ded44}48%{transform:translate3d(-75px,108px,30px) rotateZ(0deg)}73%{transform:translate3d(35px,108px,60px) rotateZ(5deg);box-shadow:0 12px 0 #3165e8,0 38px 42px #537ded44}}
+@keyframes relay-companion{0%,100%{transform:translate3d(0,0,15px) rotateZ(0deg)}35%{transform:translate3d(105px,0,45px) rotateZ(8deg)}70%{transform:translate3d(105px,-108px,22px) rotateZ(-6deg)}}
+@keyframes grid-drift{0%,100%{transform:translate3d(-8px,0,-1px)}50%{transform:translate3d(14px,12px,-1px)}}
+@keyframes tile-pulse{0%,100%{background-color:#eff3ff00;box-shadow:inset 0 0 3px #d6ddee80}50%{background-color:#c5d4ff77;box-shadow:inset 0 0 18px #b4c8ff88,0 0 20px #b5c8ff33}}
+@keyframes task-breathe{0%,100%{transform:translateY(0);background-color:#ffffff20}50%{transform:translateY(-12px);background-color:#ffffff40}}
+@media(min-width:601px) and (max-width:720px){.auth-shell{grid-template-columns:1fr 1fr}.auth-art{display:flex;min-height:640px;padding:31px 22px}.auth-art h2{font-size:24px}.auth-art>p{font-size:11px}.auth-left{min-height:640px;padding:18px 10px}.auth-form-wrap{padding:25px 5px}.auth-form h1{font-size:25px}.auth-art .iso-scene{right:-185px;top:150px}.art-updates{padding-top:180px}.art-update{font-size:9px;padding:13px 10px}.motion-toggle{top:10px;right:10px;font-size:8px}}
