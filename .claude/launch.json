@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"relay-demo","runtimeExecutable":"npx","runtimeArgs":["--yes","wrangler@4.54.0","pages","dev","dist","--cwd","demo","--port","4180","--ip","127.0.0.1"],"port":4180}]}

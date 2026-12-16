@@ -12,6 +12,17 @@ First launch creates your Super Admin account. There is no default production pa
 
 Super Admin administers all companies. Company Admins stay company-scoped. Managers manage their own projects. Assigned employees can create trackers and update their own assigned stages. CEO, CTO, and Leadership inspect company-wide delivery with read-only project drilldown. Requests, feedback, and conversations have server-side company and recipient checks.
 
+## Browser-only demo on Cloudflare
+
+`npm run build:demo` builds `demo/dist`: static files with no API server, database, or SuperTokens. Sign-in, permissions and saving run in the visitor's browser (IndexedDB), using the same domain code as the server. Run `npm run dev:demo` to try it locally.
+
+- Each browser has its own copy of the data. Nothing is shared between people or devices.
+- Demo accounts and their password are in `src/demo/accounts.js` and are public in the built site. Use sample data only.
+- Sample data is in `src/demo/seed.js`. Reset demo data on the sign-in page restores it.
+- AI drafting and original-workspace import are unavailable.
+
+Pushing to `main` deploys it through `.github/workflows/cloudflare-demo.yml`, which needs the `CLOUDFLARE_API_TOKEN` repository secret. The database-backed workflow (`cloudflare.yml`) runs only when started manually. Normal builds contain no demo code.
+
 ## Working modules
 
 - Dashboard and leadership overview derived from accessible work items.

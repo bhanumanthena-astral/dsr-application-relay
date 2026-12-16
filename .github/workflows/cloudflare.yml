@@ -1,7 +1,7 @@
 name: Deploy Relay
+# Manual while the database-backed deployment is paused in favour of the demo
+# (cloudflare-demo.yml). Restore the push trigger to resume automatic deploys.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

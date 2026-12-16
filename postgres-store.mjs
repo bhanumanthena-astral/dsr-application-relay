@@ -26,6 +26,23 @@ export class PostgresStore{
   if(migrateBlockers(this.db))await this.transact(next=>migrateBlockers(next));
   return this.db;
  }
+ async needsSetup(){
+  const {rows}=await this.pool.query("SELECT jsonb_array_length(document->'users') = 0 AS empty FROM relay_private.workspace WHERE id = 1");
+  return rows[0].empty;
+ }
+ async readWorkspace(identity,since){
+  // Resolve active membership and revision from the same database snapshot.
+  const {rows}=await this.pool.query(`
+   SELECT actor, CASE WHEN document->>'revision' = $2 THEN NULL ELSE
+    (document - 'employeeCardPhotos') || jsonb_build_object('employeeCardPhotos',
+      jsonb_build_object(actor->>'id', document->'employeeCardPhotos'->(actor->>'id')))
+    END AS document
+   FROM relay_private.workspace
+   CROSS JOIN LATERAL jsonb_array_elements(document->'users') AS members(actor)
+   WHERE id = 1 AND actor->>'supertokensId' = $1 AND actor->'active' = 'true'::jsonb
+   LIMIT 1`,[identity,since]);
+  return rows[0];
+ }
  async refresh(){
   const {rows}=await this.pool.query('SELECT document FROM relay_private.workspace WHERE id = 1');
   if(!this.db||rows[0].document.revision>=this.db.revision)this.db=rows[0].document;

@@ -39,9 +39,20 @@ export async function createApp({dataPath=resolve('data/workspace.json'),fetcher
    if(auth&&path.startsWith('/auth/'))return auth.app(req,res);
    if(path.startsWith('/api/')){
     const host=req.headers.host||'';need((publicOrigin&&host===publicOrigin.host)||/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host),'Invalid host.',403);
-   await store.refresh?.();
     if(!['GET','HEAD'].includes(req.method)){need(req.headers['x-relay-request']==='1','Missing request protection header.',403);if(req.headers.origin)need(req.headers.origin===`http://${host}`||req.headers.origin===`https://${host}`,'Cross-origin request rejected.',403);}
-    if(path==='/api/status'&&req.method==='GET')return json(res,200,{apiRevision:2,needsSetup:!store.db.users.length,aiConfigured:!!getAIConfig().key,authProvider:auth?'supertokens':'local',authFeatures:auth?.features||{}});
+    if(path==='/api/status'&&req.method==='GET'){
+     const needsSetup=store.needsSetup?await store.needsSetup():!store.db.users.length;
+     return json(res,200,{apiRevision:2,needsSetup,aiConfigured:!!getAIConfig().key,authProvider:auth?'supertokens':'local',authFeatures:auth?.features||{}});
+    }
+    if(edge&&auth&&path==='/api/workspace'&&req.method==='GET'){
+     const session=await auth.Session.getSession(auth.wrapRequest(req),auth.wrapResponse(res),{sessionRequired:false,checkDatabase:true});
+     need(session,'Sign in to continue.',401);
+     const snapshot=await store.readWorkspace(session.getUserId(),url.searchParams.get('since'));
+     need(snapshot,'Sign in to continue.',401);
+     if(!snapshot.document)return json(res,200,{unchanged:true});
+     return json(res,200,{...scopedWorkspace(snapshot.document,snapshot.actor,url.searchParams.get('companyId')),aiConfigured:!!getAIConfig().key});
+    }
+    await store.refresh?.();
     if(path==='/api/setup'&&req.method==='POST'){
      const b=await body(req);need(!store.db.users.length,'Setup is already complete.',409);const email=text(b.email,200).toLowerCase(),name=text(b.name,100);need(name&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Enter a name and valid email.',400);const hash=passwordHash(b.password);let identity;if(auth){identity=await auth.EmailPassword.signUp('public',email,b.password);need(identity.status==='OK','This email already exists in SuperTokens. Contact the administrator.',409);}let account;await store.transact(db=>{need(!db.users.length,'Setup is already complete.',409);account={id:id(),name,email,...(auth?{}:{passwordHash:hash}),role:'super_admin',companyId:null,reportsTo:'',department:'Platform',active:true,createdAt:now(),...(identity?{supertokensId:identity.user.id}:{})};db.users.push(account);});await startSession(req,res,account,identity?.recipeUserId);return json(res,201,{user:publicUser(account)});
     }

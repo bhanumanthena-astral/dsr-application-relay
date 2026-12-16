@@ -1,0 +1,4 @@
+# Browser-only demo. No Worker, database or secrets.
+name = "relay-tracker-demo"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-11-21"

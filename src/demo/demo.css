@@ -1,0 +1,6 @@
+.auth-form .demo-signin{margin-top:18px;font-size:13px}
+.auth-form .demo-accounts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.auth-form .demo-accounts button,.auth-form .demo-reset{width:auto;min-height:0;margin:0;box-shadow:none;background:transparent;color:inherit;font-size:13px}
+.auth-form .demo-accounts button{padding:8px 12px;border:1px solid currentColor;border-radius:8px}
+.auth-form .demo-signin p{margin:0;font-size:12px}
+.auth-form .demo-reset{display:inline;padding:0;border:0;text-decoration:underline;font-size:12px}

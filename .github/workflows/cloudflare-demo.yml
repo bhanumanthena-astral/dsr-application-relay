@@ -1,0 +1,33 @@
+name: Deploy Relay demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: relay-demo
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: b7b07997bcc7741ba602585dba245856
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:demo
+      - name: Deploy browser-only demo
+        working-directory: demo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set the repository secret CLOUDFLARE_API_TOKEN for Cloudflare deployment"; exit 1; }
+          # Creates the project on the first run; later runs report that it exists.
+          npx --yes wrangler@4.54.0 pages project create relay-tracker-demo --production-branch main || true
+          npx --yes wrangler@4.54.0 pages deploy dist --project-name relay-tracker-demo --branch main --commit-hash "$GITHUB_SHA"
