@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDemoBackend} from '../src/demo/backend.js';
 import {createDemoDatabase} from '../src/demo/seed.js';
-import {DEMO_ACCOUNTS,DEMO_PASSWORD} from '../src/demo/accounts.js';
+import {DEMO_ACCOUNTS,DEMO_NAME,DEMO_PASSWORD,hasFormerNames,renameFormerPeople} from '../src/demo/accounts.js';
 
 function fixture(){
  let db=createDemoDatabase(),userId=null;
@@ -43,4 +43,9 @@ test('demo imports CSV and explains unavailable AI',async()=>{
  const parsed=await f.post('/api/import',{projectId,name:'a.csv',data:Buffer.from('Feature,Module\nLogin,Accounts').toString('base64')});
  assert.deepEqual(parsed.data.headers,['Feature','Module']);
  const ai=await f.post('/api/ai/draft',{projectId,prompt:'x'});assert.equal(ai.status,503);assert.match(ai.data.error,/demo/);
+});
+test('everyone uses the demo name, including in previously saved demos',()=>{
+ const db=createDemoDatabase();assert.ok(db.users.every(user=>user.name===DEMO_NAME));assert.equal(hasFormerNames(db),false);
+ db.users[0].name='Alex Morgan';db.history[0].actor='Jordan Lee';assert.equal(hasFormerNames(db),true);
+ const renamed=renameFormerPeople(db);assert.equal(renamed.users[0].name,DEMO_NAME);assert.equal(renamed.history[0].actor,DEMO_NAME);assert.equal(hasFormerNames(renamed),false);
 });

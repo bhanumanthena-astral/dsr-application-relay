@@ -1,3 +1,5 @@
+import {hasFormerNames,renameFormerPeople} from './accounts.js';
+
 // The whole demo workspace lives in this browser's IndexedDB, which allows far
 // more than localStorage's ~5 MB. Each write reads and saves the document in one
 // transaction, so two open tabs cannot overwrite each other.
@@ -17,7 +19,7 @@ export class BrowserStore{
  }
  async read(){
   const objects=(await this.open()).transaction(OBJECTS).objectStore(OBJECTS),saved=await settle(objects.get(KEY));
-  if(saved?.version===2)return saved;
+  if(saved?.version===2)return hasFormerNames(saved)?this.update(db=>{const renamed=renameFormerPeople(db);renamed.revision++;return renamed;}):saved;
   const initial=this.createInitial();
   return this.update(current=>current?.version===2?current:initial);
  }
