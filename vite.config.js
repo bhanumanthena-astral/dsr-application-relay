@@ -7,13 +7,15 @@ const illustrations={name:'relay-illustrations',generateBundle(){for(const name 
 
 // `--mode demo` builds the browser-only demo: no API server, database or SuperTokens.
 export default defineConfig(({mode})=>{
-  const demo=mode==='demo';
+  // Cloudflare's Git-connected Pages builds set CF_PAGES=1. They have no API
+  // server, so a plain `npm run build` there must also produce the demo.
+  const demo=mode==='demo'||process.env.CF_PAGES==='1';
   return {
     define:{__RELAY_DEMO__:JSON.stringify(demo)},
     plugins:[illustrations],
     resolve:{alias:demo?{'node:crypto':fileURLToPath(new URL('./src/demo/node-crypto.js',import.meta.url))}:{}},
     server:{host:'127.0.0.1',port:5173,proxy:demo?undefined:{'/api':'http://127.0.0.1:4173','/auth':'http://127.0.0.1:4173'}},
     publicDir:'frontend/public',
-    build:{outDir:demo?'demo/dist':'dist',emptyOutDir:true}
+    build:{outDir:mode==='demo'?'demo/dist':'dist',emptyOutDir:true}
   };
 });

@@ -21,7 +21,7 @@ Super Admin administers all companies. Company Admins stay company-scoped. Manag
 - Sample data is in `src/demo/seed.js`. Reset demo data on the sign-in page restores it.
 - AI drafting and original-workspace import are unavailable.
 
-Pushing to `main` deploys it through `.github/workflows/cloudflare-demo.yml`, which needs the `CLOUDFLARE_API_TOKEN` repository secret. The database-backed workflow (`cloudflare.yml`) runs only when started manually. Normal builds contain no demo code.
+Pushing to `main` deploys it through the Cloudflare Pages project connected to this repository. Pages sets `CF_PAGES=1`, which makes `npm run build` produce the demo in `dist`. `.github/workflows/cloudflare-demo.yml` is a manual alternative that needs the `CLOUDFLARE_API_TOKEN` repository secret. The database-backed workflow (`cloudflare.yml`) runs only when started manually. Normal builds contain no demo code.
 
 ## Working modules
 

@@ -1,7 +1,6 @@
 name: Deploy Relay demo
+# Pushes to main are deployed by Cloudflare's own Git connection. This is a manual alternative.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
